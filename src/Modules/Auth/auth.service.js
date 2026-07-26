@@ -1,4 +1,3 @@
-import { ACCESS_TOKEN_EXPIRATION, ACCESS_TOKEN_SECRET } from "../../../config/config.service.js";
 import { createOne, findOne } from "../../DB/database.repository.js";
 import UserModel from "../../DB/Modules/userModel.js";
 import { HashEnum } from "../../Utils/enums/security.enum.js";
@@ -14,8 +13,12 @@ import {
   generateHash,
 } from "../../Utils/security/hash.security.js";
 import jwt from "jsonwebtoken";
+import {
+  generateToken,
+  getNewLoginCredentials,
+} from "../../Utils/tokens/tokens.js";
 export const signup = async (req, res) => {
-  const { username, email, password, phone } = req.body;
+  const { username, email, password, phone,role } = req.body;
 
   if (
     await findOne({
@@ -33,7 +36,7 @@ export const signup = async (req, res) => {
     (await createOne({
       model: UserModel,
       data: [
-        { username, email, password: hashPassword, phone: encryptedPhone },
+        { username, email, password: hashPassword, phone: encryptedPhone ,role},
       ],
     })) || [];
   return successResponse({
@@ -59,16 +62,12 @@ export const login = async (req, res) => {
   });
   if (!isMatch) BadRequestException("Invalid credentials");
   if (user.phone) user.phone = decrypt(user.phone);
-  const token = jwt.sign({ id: user._id }, ACCESS_TOKEN_SECRET, {
-    expiresIn: Number(ACCESS_TOKEN_EXPIRATION), // 1 hour
-    audience:["web","mobile"],
-    issuer:"Sara7aApp",
-    subject:"userAuth",
-  });
+  const Token = await getNewLoginCredentials(user);
+
   return successResponse({
     res,
     status: 201,
     message: "User logged in successfully",
-    data: { token },
+    data: { Token },
   });
 };
