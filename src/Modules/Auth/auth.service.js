@@ -103,7 +103,6 @@ async function verifyGoogleAcount({ idToken }) {
   return payload;
 }
 export const loginWithGoogle = async (req, res) => {
-    console.log("loginWithGoogle");
 
   const { idToken } = req.body;
   const { email, email_verified, given_name, family_name, picture } =
