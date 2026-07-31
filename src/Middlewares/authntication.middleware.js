@@ -1,6 +1,7 @@
 import { findById } from "../DB/database.repository.js";
 import UserModel from "../DB/Modules/userModel.js";
 import { SignatureEnum, tokenTypeEnum } from "../Utils/enums/user.enum.js";
+import { ForbiddenException } from "../Utils/response/error.response.js";
 import { getSignature, verifyTokens } from "../Utils/tokens/tokens.js";
 
 export const decodedToken = async ({
@@ -41,5 +42,14 @@ export const authantication = ({ tokenType = tokenTypeEnum.Access }) => {
     req.user=user;
     req.decoded=decoded
     return next();
+  };
+};
+
+
+export const authorization = ({accessRoles=[] }) => {
+  return async (req, res, next) => {
+    if(!accessRoles.includes(req.user.role))
+      throw ForbiddenException("Unauthorized Access")
+return next();
   };
 };
