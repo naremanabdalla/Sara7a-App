@@ -1,19 +1,40 @@
+import cors from "cors";
 import helmet from "helmet";
+import path from "node:path";
 import connectDB from "./DB/connection.js";
 import { AuthRouter, MessagesRouter, UsersRouter } from "./Modules/index.js";
 import { corsOptions } from "./Utils/cors/cors.utils.js";
+import { attachLogger } from "./Utils/loggers/morgan.logger.js";
 import {
   globalErrorHandler,
   NotFoundException,
 } from "./Utils/response/error.response.js";
 import { successResponse } from "./Utils/response/success.response.js";
-import cors from 'cors'
-import path from "node:path";
-import { attachLogger, attachRouterWithLogger } from "./Utils/loggers/morgan.logger.js";
-import { access } from "node:fs";
+
+import { rateLimit } from "express-rate-limit";
+import { customRateLimiter } from "./Middlewares/rate-limit.middleware.js";
+
+const limiter = rateLimit({
+  windowMs: 2 * 60 * 1000, // 2 minutes
+  limit: 3, // Limit each IP to 100 requests per `window` (here, per 15 minutes).
+  handler: (req, res) => {
+    return res
+      .status(429)
+      .json({ message: "Too many requests, please try again later." });
+  },
+  legacyHeaders: false,
+  standardHeaders: "draft-8",
+});
+
 const bootstrap = async (app, express) => {
-  app.use(express.json(),cors(corsOptions()),helmet());
-  
+  app.use(
+    express.json(),
+    cors(corsOptions()),
+    helmet(),
+    // limiter
+    customRateLimiter(),
+  );
+
   await connectDB();
   app.get("/", (req, res) => {
     successResponse({
