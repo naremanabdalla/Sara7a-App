@@ -13,6 +13,7 @@ import { successResponse } from "./Utils/response/success.response.js";
 
 import { rateLimit } from "express-rate-limit";
 import { customRateLimiter } from "./Middlewares/rate-limit.middleware.js";
+import { redisConnection } from "./DB/redis-connection.js";
 
 const limiter = rateLimit({
   windowMs: 2 * 60 * 1000, // 2 minutes
@@ -36,6 +37,8 @@ const bootstrap = async (app, express) => {
   );
 
   await connectDB();
+  await redisConnection();
+
   app.get("/", (req, res) => {
     successResponse({
       res,

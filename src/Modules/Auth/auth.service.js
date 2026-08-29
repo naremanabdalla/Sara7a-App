@@ -24,12 +24,16 @@ import {
   getNewLoginCredentials,
 } from "../../Utils/tokens/tokens.js";
 import { OAuth2Client } from "google-auth-library";
-import { CLIENT_ID } from "../../../config/config.service.js";
+import {
+  ACCESS_TOKEN_ADMIN_EXPIRATION,
+  CLIENT_ID,
+} from "../../../config/config.service.js";
 import { LogOutTypeEnum, ProveiderEnum } from "../../Utils/enums/user.enum.js";
 import TokenModel from "../../DB/Modules/token.model.js";
 import { emailSubject, sendEmail } from "../../Utils/email/email.util.js";
 import { generateOTP } from "../../Utils/tokens/generateOTP.utils.js";
 import { emailEvents } from "../../Utils/events/email.events.js";
+import { revokeTokenKey, set } from "../../DB/resdis.service.js";
 
 export const signup = async (req, res) => {
   const { email, password, phone, role } = req.body;
@@ -340,4 +344,13 @@ export const resetPassword = async (req, res) => {
     update: { password: hasedNewPassword, $unset: { forgetPasswordOTP: true } },
   });
   return successResponse({ res, message: "Password Reset Successfully" });
+};
+export const logoutWithRedis = async (req, res) => {
+  await set({
+    key: revokeTokenKey({ userId: req.user._id, jti: req.decoded.jti }),
+    value: req.decoded.jti,
+    ttl: req.decoded.iat + ACCESS_TOKEN_ADMIN_EXPIRATION,
+  });
+
+  return successResponse({ res, message: "LogOut Successfully" ,statusCode:200});
 };

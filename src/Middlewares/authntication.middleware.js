@@ -1,6 +1,7 @@
 import { findById, findOne } from "../DB/database.repository.js";
 import TokenModel from "../DB/Modules/token.model.js";
 import UserModel from "../DB/Modules/user.model.js";
+import { get, revokeTokenKey } from "../DB/resdis.service.js";
 import { SignatureEnum, tokenTypeEnum } from "../Utils/enums/user.enum.js";
 import {
   ForbiddenException,
@@ -30,13 +31,16 @@ export const decodedToken = async ({
         ? signature.accessSignature
         : signature.refreshSignature,
   });
-  if (await findOne({ model: TokenModel, filter: { jti: decoded.jti } }))
-    throw UnauthorizedException({ message: "Token is revoke" });
+
+  const isRevoked = await get({
+    Key: revokeTokenKey({ userId: decoded.id, jti: decoded.jti }),
+  });
+  if (isRevoked) throw UnauthorizedException({ message: "Token is revoke" });
 
   const user = await findById({ model: UserModel, id: decoded.id });
   if (!user) throw NotFoundException("user Not Found");
 
-  if ((user.changeCredentialsTime?.getTime() || 0) > decoded.iat*1000)
+  if ((user.changeCredentialsTime?.getTime() || 0) > decoded.iat * 1000)
     throw UnauthorizedException({
       message: "Token is Expires you need to login again",
     });

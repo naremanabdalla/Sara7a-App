@@ -19,4 +19,5 @@ router.post(
 );
 router.post("/social-login", authService.loginWithGoogle);
 router.post("/logout", authantication({tokenType: tokenTypeEnum.Access}), authService.logout);
+router.post("/logout-with-redis", authantication({tokenType: tokenTypeEnum.Access}), authService.logoutWithRedis);
 export default router;

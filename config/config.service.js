@@ -13,6 +13,7 @@ export const PORT = process.env.PORT || 5000;
 export const DB_URI = process.env.DB_URI ;
 export const SALT_ROUND = process.env.SALT_ROUND || 12;
 export const ENC_KEY = process.env.ENC_KEY
+
 // TOKENS
 export const ACCESS_TOKEN_USER_SECRET = process.env.ACCESS_TOKEN_USER_SECRET
 export const ACCESS_TOKEN_USER_EXPIRATION = process.env.ACCESS_TOKEN_USER_EXPIRATION;
@@ -33,3 +34,5 @@ export const USER_PASS=process.env.USER_PASS
 
 // WHITF LIST
 export const WHITF_LIST=process.env.WHITF_LIST
+
+export const REDIS_URI=process.env.REDIS_URI
