@@ -1,6 +1,11 @@
 import joi from "joi";
 import { BadRequestException } from "../Utils/response/error.response.js";
-import { GenderEnum, ProveiderEnum, RoleEnum } from "../Utils/enums/user.enum.js";
+import {
+  GenderEnum,
+  ProveiderEnum,
+  RoleEnum,
+} from "../Utils/enums/user.enum.js";
+import { Types } from "mongoose";
 
 export const generalFeilds = {
   firstName: joi.string().alphanum().min(2).max(25).message({
@@ -44,7 +49,11 @@ export const generalFeilds = {
       Types.ObjectId.isValid(value) || helper.message("Invalid ObjectId Format")
     );
   }),
-  otp:joi.string().pattern(/^\d{6}$/)
+  otp: joi.string().pattern(/^\d{6}$/),
+  content: joi.string().min(1).max(500).required().messages({
+    "string.empty": "Message Cannot be empty",
+    "string.max": "Message Cannot exceed 500 character",
+  }),
 };
 export const validation = (schema) => {
   return (req, res, next) => {

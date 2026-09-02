@@ -7,7 +7,7 @@ import {
   findOneAndUpdate,
   updateOne,
 } from "../../DB/database.repository.js";
-import UserModel from "../../DB/Modules/user.model.js";
+import UserModel from "../../DB/Models/user.model.js";
 import {
   BadRequestException,
   ForbiddenException,

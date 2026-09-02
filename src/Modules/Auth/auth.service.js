@@ -5,7 +5,7 @@ import {
   findOneAndUpdate,
   updateOne,
 } from "../../DB/database.repository.js";
-import UserModel from "../../DB/Modules/user.model.js";
+import UserModel from "../../DB/Models/user.model.js";
 import { HashEnum } from "../../Utils/enums/security.enum.js";
 import {
   BadRequestException,
@@ -29,7 +29,7 @@ import {
   CLIENT_ID,
 } from "../../../config/config.service.js";
 import { LogOutTypeEnum, ProveiderEnum } from "../../Utils/enums/user.enum.js";
-import TokenModel from "../../DB/Modules/token.model.js";
+import TokenModel from "../../DB/Models/token.model.js";
 import { emailSubject, sendEmail } from "../../Utils/email/email.util.js";
 import { generateOTP } from "../../Utils/tokens/generateOTP.utils.js";
 import { emailEvents } from "../../Utils/events/email.events.js";
@@ -352,5 +352,9 @@ export const logoutWithRedis = async (req, res) => {
     ttl: req.decoded.iat + ACCESS_TOKEN_ADMIN_EXPIRATION,
   });
 
-  return successResponse({ res, message: "LogOut Successfully" ,statusCode:200});
+  return successResponse({
+    res,
+    message: "LogOut Successfully",
+    statusCode: 200,
+  });
 };
