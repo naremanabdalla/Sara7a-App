@@ -9,8 +9,8 @@ const blockedIps = new Set();
 
 const unBlockersTimers = new Map();
 
-const RATE_LIMIT = 10
-const WINDOW_MS = 2 * 60 * 1000;
+const RATE_LIMIT = 3
+const WINDOW_MS =  1* 60 * 1000;
 
 export const customRateLimiter = () => {
   return (req, res, next) => {
