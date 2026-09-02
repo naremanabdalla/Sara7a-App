@@ -1,6 +1,6 @@
 import { findById, findOne } from "../DB/database.repository.js";
-import TokenModel from "../DB/Modules/token.model.js";
-import UserModel from "../DB/Modules/user.model.js";
+import TokenModel from "../DB/Models/token.model.js";
+import UserModel from "../DB/Models/user.model.js";
 import { get, revokeTokenKey } from "../DB/resdis.service.js";
 import { SignatureEnum, tokenTypeEnum } from "../Utils/enums/user.enum.js";
 import {
@@ -33,7 +33,7 @@ export const decodedToken = async ({
   });
 
   const isRevoked = await get({
-    Key: revokeTokenKey({ userId: decoded.id, jti: decoded.jti }),
+    key: revokeTokenKey({ userId: decoded.id, jti: decoded.jti }),
   });
   if (isRevoked) throw UnauthorizedException({ message: "Token is revoke" });
 
