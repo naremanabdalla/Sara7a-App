@@ -16,7 +16,6 @@ import { customRateLimiter } from "./Middlewares/rate-limit.middleware.js";
 import { redisConnection } from "./DB/redis-connection.js";
 import swaggerUi from "swagger-ui-express";
 import YAML from "yamljs";
-import path from "path";
 
 const limiter = rateLimit({
   windowMs: 2 * 60 * 1000, // 2 minutes
@@ -34,7 +33,9 @@ const bootstrap = async (app, express) => {
   app.use(
     express.json(),
     cors(corsOptions()),
-    helmet(),
+    helmet({
+      contentSecurityPolicy: false,
+    }),
     // limiter
     customRateLimiter(),
   );
