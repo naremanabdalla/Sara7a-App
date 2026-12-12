@@ -1,18 +1,23 @@
 import { createClient } from "redis";
 import { REDIS_URI } from "../../config/config.service.js";
 
+export const redisClient = createClient({
+  url: REDIS_URI,
+});
 
-export const redisClient=createClient({
-    url:REDIS_URI
-})
+redisClient.on("error", (err) => {
+  console.log("Redis Client Error:", err.message);
+});
 
-export const redisConnection=async()=>{
-    try{
-        await redisClient.connect()
-        console.log("redis connected successfully")
-    }
-    catch(error){
-        console.log("redis connected Error:",error)
-
-    }
-}
+export const redisConnection = async () => {
+  if (!REDIS_URI) {
+    console.log("No REDIS_URI provided, skipping Redis connection");
+    return;
+  }
+  try {
+    await redisClient.connect();
+    console.log("redis connected successfully");
+  } catch (error) {
+    console.log("redis connected Error:", error.message);
+  }
+};

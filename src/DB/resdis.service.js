@@ -13,7 +13,7 @@ export const set = async ({ key, value, ttl = null }) => {
     const data = typeof value != "string" ? JSON.stringify(value) : value;
     if (ttl) {
       return await redisClient.set(key, data, {
-        expiration: { type: "EX", value: tll },
+        expiration: { type: "EX", value: ttl },
       });
     } else {
       return await redisClient.set(key, data);
@@ -37,7 +37,7 @@ export const update = async ({ key, value, ttl = null }) => {
     const data = typeof value != "string" ? JSON.stringify(value) : value;
     if (ttl) {
       return await redisClient.set(key, data, {
-        expiration: { type: "EX", value: tll },
+        expiration: { type: "EX", value: ttl },
       });
     } else {
       return await redisClient.set(key, data);
