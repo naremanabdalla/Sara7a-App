@@ -15,7 +15,7 @@ import { rateLimit } from "express-rate-limit";
 import { customRateLimiter } from "./Middlewares/rate-limit.middleware.js";
 import { redisConnection } from "./DB/redis-connection.js";
 import swaggerUi from "swagger-ui-express";
-import { swaggerDocument } from "../swagger.doc.js";
+import { swaggerDocument } from "./swagger.doc.js";
 
 const limiter = rateLimit({
   windowMs: 2 * 60 * 1000, // 2 minutes
