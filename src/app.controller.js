@@ -14,6 +14,9 @@ import { successResponse } from "./Utils/response/success.response.js";
 import { rateLimit } from "express-rate-limit";
 import { customRateLimiter } from "./Middlewares/rate-limit.middleware.js";
 import { redisConnection } from "./DB/redis-connection.js";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yamljs";
+import path from "path";
 
 const limiter = rateLimit({
   windowMs: 2 * 60 * 1000, // 2 minutes
@@ -53,6 +56,21 @@ const bootstrap = async (app, express) => {
   app.use("/api/v1/auth", AuthRouter);
   app.use("/api/v1/messages", MessagesRouter);
   app.use("/api/v1/users", UsersRouter);
+
+  const swaggerDocument = YAML.load(path.resolve("./swagger.yaml"));
+  const swaggerOptions = {
+    customCssUrl:
+      "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui.min.css",
+    customJs: [
+      "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-bundle.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-standalone-preset.js",
+    ],
+  };
+  app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerDocument, swaggerOptions),
+  );
 
   app.all("/*dummy", (req, res) => {
     NotFoundException("Not Found Handler!");
