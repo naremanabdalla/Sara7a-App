@@ -9,6 +9,7 @@ export const revokeTokenKey = ({ userId, jti }) => {
 };
 
 export const set = async ({ key, value, ttl = null }) => {
+  if (!redisClient) return null;
   try {
     const data = typeof value != "string" ? JSON.stringify(value) : value;
     if (ttl) {
@@ -22,7 +23,9 @@ export const set = async ({ key, value, ttl = null }) => {
     console.log("Redis set Error", error);
   }
 };
+
 export const get = async ({ key }) => {
+  if (!redisClient) return null;
   try {
     const data = await redisClient.get(key);
     return data;
@@ -30,7 +33,9 @@ export const get = async ({ key }) => {
     console.log("Redis get Error", error);
   }
 };
+
 export const update = async ({ key, value, ttl = null }) => {
+  if (!redisClient) return false;
   try {
     const isExists = await redisClient.exists(key);
     if (!isExists) return false;
@@ -46,7 +51,9 @@ export const update = async ({ key, value, ttl = null }) => {
     console.log("Redis update Error", error);
   }
 };
+
 export const del = async ({ key }) => {
+  if (!redisClient) return false;
   try {
     const isExists = await redisClient.exists(key);
     if (!isExists) return false;
@@ -55,7 +62,9 @@ export const del = async ({ key }) => {
     console.log("Redis delete Error", error);
   }
 };
+
 export const expire = async ({ key, ttl }) => {
+  if (!redisClient) return false;
   try {
     const isExists = await redisClient.exists(key);
     if (!isExists) return false;
@@ -64,7 +73,9 @@ export const expire = async ({ key, ttl }) => {
     console.log("Redis Expire Error:", error);
   }
 };
+
 export const ttl = async ({ key }) => {
+  if (!redisClient) return false;
   try {
     const isExists = await redisClient.exists(key);
     if (!isExists) return false;
@@ -73,10 +84,13 @@ export const ttl = async ({ key }) => {
     console.log("Redis TTl Error:", error);
   }
 };
+
 export const keys = async ({ pattern }) => {
+  if (!redisClient) return [];
   try {
     return await redisClient.keys(pattern);
   } catch (error) {
     console.log("Redis keys Error:", error);
+    return [];
   }
 };
