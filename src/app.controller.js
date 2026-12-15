@@ -67,9 +67,11 @@ const bootstrap = async (app, express) => {
     ],
   };
 
-  app.get("/api-docs", (req, res) => {
-    res.send(swaggerUi.generateHTML(swaggerDocument, swaggerOptions));
-  });
+ app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, swaggerOptions),
+);
 
   app.all("/*dummy", (req, res) => {
     NotFoundException("Not Found Handler!");
