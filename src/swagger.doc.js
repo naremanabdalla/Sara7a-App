@@ -86,7 +86,7 @@ export const swaggerDocument = {
       },
     },
     "/api/v1/auth/login": {
-      get: {
+      post: {
         tags: ["Auth"],
         summary: "Login user",
         requestBody: {
@@ -103,7 +103,7 @@ export const swaggerDocument = {
             },
           },
         },
-        responses: { 200: { description: "Login successful" } },
+        responses: { 201: { description: "Login successful" } },
       },
     },
     "/api/v1/auth/refresh-token": {
