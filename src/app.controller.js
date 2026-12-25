@@ -19,7 +19,7 @@ import { swaggerDocument } from "./swagger.doc.js";
 
 const limiter = rateLimit({
   windowMs: 2 * 60 * 1000, // 2 minutes
-  limit: 3, // Limit each IP to 100 requests per `window` (here, per 15 minutes).
+  limit: 3, // Limit each IP to 3 requests per `window`
   handler: (req, res) => {
     return res
       .status(429)
@@ -28,6 +28,17 @@ const limiter = rateLimit({
   legacyHeaders: false,
   standardHeaders: "draft-8",
 });
+
+let dbPromise = null;
+const ensureConnections = async () => {
+  if (!dbPromise) {
+    dbPromise = Promise.all([connectDB(), redisConnection()]).catch((err) => {
+      dbPromise = null;
+      throw err;
+    });
+  }
+  return dbPromise;
+};
 
 const bootstrap = async (app, express) => {
   app.use(
@@ -40,18 +51,29 @@ const bootstrap = async (app, express) => {
     customRateLimiter(),
   );
 
-  await connectDB();
-  await redisConnection();
+  // يضمن إن الـ DB و Redis متصلين قبل أي Route
+  app.use(async (req, res, next) => {
+    try {
+      await ensureConnections();
+      next();
+    } catch (err) {
+      return res
+        .status(500)
+        .json({ message: "DB/Redis init failed", error: err.message });
+    }
+  });
 
   app.get("/", (req, res) => {
     successResponse({
       res,
-      statusCode: 201,
+      statusCode: 200,
       message: "Welcome to sara7a App API",
     });
   });
+
   // attachRouterWithLogger(app,"/api/v1/auth", AuthRouter,"access.log")
   attachLogger(app);
+
   // run static files
   app.use("/uploads", express.static(path.resolve("./src/uploads")));
   app.use("/api/v1/auth", AuthRouter);
@@ -67,15 +89,16 @@ const bootstrap = async (app, express) => {
     ],
   };
 
- app.use(
-  "/api-docs",
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerDocument, swaggerOptions),
-);
+  app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerDocument, swaggerOptions),
+  );
 
   app.all("/*dummy", (req, res) => {
     NotFoundException("Not Found Handler!");
   });
+
   app.use(globalErrorHandler);
 };
 
