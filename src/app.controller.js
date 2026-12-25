@@ -95,9 +95,9 @@ const bootstrap = async (app, express) => {
     swaggerUi.setup(swaggerDocument, swaggerOptions),
   );
 
-  app.all("/*dummy", (req, res) => {
-    NotFoundException("Not Found Handler!");
-  });
+ app.all("/*dummy", (req, res) => {
+  NotFoundException(`Not Found Handler! [${req.method}] ${req.originalUrl}`);
+});
 
   app.use(globalErrorHandler);
 };
