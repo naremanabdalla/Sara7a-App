@@ -34,5 +34,5 @@ export const USER_PASS=process.env.USER_PASS
 
 // WHITF LIST
 export const WHITF_LIST=process.env.WHITF_LIST
-
-export const REDIS_URI=process.env.REDIS_URI
+// REDIS
+export const REDIS_URI = process.env.REDIS_URI;
